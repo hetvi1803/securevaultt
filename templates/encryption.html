@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}AES-256-GCM Encryption Lab{% endblock %}
+{% block page_heading %}AES-256-GCM Encryption &amp; Decryption Lab{% endblock %}
+
+{% set encryption_body %}
+<div class="row g-4 mb-4">
+  <!-- Encrypt Panel -->
+  <div class="col-lg-6">
+    <div class="sv-card sv-card-glow p-4 h-100">
+      <h4 class="fw-bold mb-1"><i class="bi bi-lock-fill text-neon me-2"></i>Encrypt Plaintext</h4>
+      <p class="text-muted-cyber small mb-3">Derives a 256-bit key with Argon2id + random salt, then encrypts via AES-256-GCM.</p>
+
+      <form id="aesEncryptForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="encPlaintext">Sample Plaintext *</label>
+          <textarea class="form-control font-mono" id="encPlaintext" rows="3" required placeholder="Enter confidential message, API key, or sample text..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="encPassphrase">Encryption Passphrase * (min 4 chars)</label>
+          <div class="input-group">
+            <input type="password" class="form-control font-mono" id="encPassphrase" required minlength="4" placeholder="Secret passphrase">
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="encPassphrase"><i class="bi bi-eye"></i></button>
+            <button class="btn btn-outline-neon" type="button" id="encGenPassphraseBtn" title="Generate Strong Passphrase"><i class="bi bi-magic"></i></button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="encAad">Optional Associated Authenticated Data (AAD)</label>
+          <input type="text" class="form-control font-mono" id="encAad" placeholder="e.g. user:student01|doc:lab4 (authenticated, not encrypted)">
+        </div>
+        <button type="submit" class="btn btn-neon w-100">
+          <i class="bi bi-shield-lock me-1"></i> Encrypt with AES-256-GCM
+        </button>
+      </form>
+
+      <div id="encResultCard" class="mt-4 d-none">
+        <hr class="border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-semibold text-neon">Cryptographic Output</span>
+          <div class="d-flex gap-2">
+            <button type="button" id="copyBundleJsonBtn" class="btn btn-sm btn-outline-secondary">Copy JSON</button>
+            <button type="button" id="sendBundleToDecryptBtn" class="btn btn-sm btn-outline-neon">Load into Decrypt &rarr;</button>
+          </div>
+        </div>
+        <div class="row g-2 small mb-2">
+          <div class="col-6">
+            <div class="text-muted-cyber">128-bit Salt (Argon2id)</div>
+            <div class="sv-cipher-box py-2" id="encOutSalt"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted-cyber">96-bit Nonce (IV)</div>
+            <div class="sv-cipher-box py-2" id="encOutNonce"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted-cyber">Ciphertext (Base64)</div>
+            <div class="sv-cipher-box py-2" id="encOutCiphertext"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted-cyber">128-bit GCM Auth Tag</div>
+            <div class="sv-cipher-box py-2" id="encOutTag"></div>
+          </div>
+        </div>
+        <label class="form-label small text-muted-cyber">Portable JSON Bundle</label>
+        <textarea id="encOutBundleJson" class="form-control font-mono small" rows="5" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decrypt Panel -->
+  <div class="col-lg-6">
+    <div class="sv-card p-4 h-100">
+      <h4 class="fw-bold mb-1"><i class="bi bi-unlock-fill text-cyan me-2"></i>Decrypt &amp; Verify Integrity</h4>
+      <p class="text-muted-cyber small mb-3">Verifies the 128-bit GCM authentication tag before releasing plaintext. Tampered payloads are rejected.</p>
+
+      <form id="aesDecryptForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="decBundleJson">Encrypted JSON Bundle *</label>
+          <textarea class="form-control font-mono small" id="decBundleJson" rows="6" required placeholder='{"version":"aes-256-gcm-v1","salt":"...","nonce":"...","ciphertext":"..."}'></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="decPassphrase">Passphrase *</label>
+          <div class="input-group">
+            <input type="password" class="form-control font-mono" id="decPassphrase" required placeholder="Enter original passphrase">
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="decPassphrase"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="decAad">Associated Data (AAD, if used during encryption)</label>
+          <input type="text" class="form-control font-mono" id="decAad" placeholder="Must match exact AAD used at encryption">
+        </div>
+        <button type="submit" class="btn btn-outline-neon w-100">
+          <i class="bi bi-check2-circle me-1"></i> Verify Tag &amp; Decrypt
+        </button>
+      </form>
+
+      <div id="decResultBox" class="mt-4 d-none">
+        <div class="alert alert-success border-0 mb-2">
+          <i class="bi bi-patch-check-fill me-1"></i> <strong>GCM Authentication Tag Verified!</strong>
+        </div>
+        <div class="sv-cipher-box text-neon" id="decOutPlaintext"></div>
+      </div>
+
+      <div id="decErrorBox" class="mt-4 d-none">
+        <div class="alert alert-danger border-0 mb-0">
+          <i class="bi bi-shield-exclamation me-1"></i> <strong>Verification Failed:</strong>
+          <span id="decErrorMessage"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Educational Concepts -->
+<div class="sv-card p-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-book text-neon me-2"></i>How AES-256-GCM + Argon2id Works</h5>
+  <div class="row g-3 small text-muted-cyber">
+    <div class="col-md-3">
+      <div class="p-3 rounded bg-black bg-opacity-25 h-100">
+        <div class="fw-semibold text-light mb-1">1. Argon2id KDF &amp; Salt</div>
+        Human passphrases cannot be used directly as 256-bit keys. Argon2id combines your passphrase with a random 128-bit salt using memory-hard hashing to derive a uniform 256-bit key.
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="p-3 rounded bg-black bg-opacity-25 h-100">
+        <div class="fw-semibold text-light mb-1">2. 96-bit Unique Nonce</div>
+        Every encryption call generates a fresh random 12-byte nonce (`os.urandom(12)`), ensuring encrypting the identical secret twice yields completely different ciphertexts.
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="p-3 rounded bg-black bg-opacity-25 h-100">
+        <div class="fw-semibold text-light mb-1">3. Authenticated Encryption (AEAD)</div>
+        Galois/Counter Mode (GCM) provides confidentiality AND produces a 128-bit GHASH authentication tag that detects even a single flipped bit in ciphertext or AAD.
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="p-3 rounded bg-black bg-opacity-25 h-100">
+        <div class="fw-semibold text-light mb-1">4. AAD Context Binding</div>
+        In the SecureVault database, each encrypted credential binds `user_id` and `field_name` in AAD so ciphertexts cannot be moved between accounts or columns.
+      </div>
+    </div>
+  </div>
+</div>
+{% endset %}
+
+{% block content %}{{ encryption_body }}{% endblock %}
+{% block public_content %}{{ encryption_body }}{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/encryption.js') }}"></script>
+{% endblock %}

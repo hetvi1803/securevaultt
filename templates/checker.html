@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Password Strength Checker{% endblock %}
+{% block page_heading %}Local Password Strength Checker{% endblock %}
+
+{% set checker_body %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="sv-card sv-card-glow p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h3 class="fw-bold mb-1"><i class="bi bi-activity text-neon me-2"></i>Password Strength Analyzer</h3>
+          <p class="text-muted-cyber small mb-0">Inspect length, character diversity, entropy, and weak patterns.</p>
+        </div>
+        <span class="badge badge-neon px-3 py-2">
+          <i class="bi bi-shield-lock me-1"></i> 100% Local &mdash; Never Sent to Server
+        </span>
+      </div>
+
+      <div class="input-group input-group-lg mb-3">
+        <input type="password" id="checkerPasswordInput" class="form-control font-mono" placeholder="Type or paste a password to analyze locally...">
+        <button class="btn btn-outline-secondary" type="button" data-toggle-password="checkerPasswordInput" title="Show/Hide">
+          <i class="bi bi-eye"></i>
+        </button>
+        <button class="btn btn-outline-secondary" type="button" id="checkerClearBtn" title="Clear">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="sv-strength-bar mb-2"><div id="checkerStrengthBar" class="sv-strength-fill"></div></div>
+      <div class="row g-3 text-center my-3">
+        <div class="col-md-3 col-6">
+          <div class="sv-card p-3">
+            <div class="small text-muted-cyber">Strength Level</div>
+            <div id="checkerLevelText" class="fw-bold fs-5">Empty</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="sv-card p-3">
+            <div class="small text-muted-cyber">Security Score</div>
+            <div id="checkerScoreText" class="fw-bold fs-5 font-mono">0 / 100</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="sv-card p-3">
+            <div class="small text-muted-cyber">Estimated Entropy</div>
+            <div id="checkerEntropyText" class="fw-bold fs-5 font-mono text-cyan">0 bits</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="sv-card p-3">
+            <div class="small text-muted-cyber">Brute-Force Estimate</div>
+            <div id="checkerCrackTimeText" class="fw-bold fs-6 text-neon">N/A</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-1">
+        <div class="col-md-5">
+          <h6 class="fw-semibold mb-3">Security Criteria Checklist</h6>
+          <ul class="list-unstyled small d-grid gap-2 mb-0">
+            <li id="chkLen12" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>At least 12 characters</li>
+            <li id="chkUpper" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>Uppercase letters (A-Z)</li>
+            <li id="chkLower" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>Lowercase letters (a-z)</li>
+            <li id="chkDigits" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>Numeric digits (0-9)</li>
+            <li id="chkSymbols" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>Special characters (!@#$...)</li>
+            <li id="chkPatterns" class="text-muted-cyber"><i class="bi bi-circle me-2"></i>No common/sequential patterns</li>
+          </ul>
+        </div>
+        <div class="col-md-7">
+          <div class="mb-3">
+            <h6 class="fw-semibold text-warning mb-2">Detected Weaknesses &amp; Patterns</h6>
+            <ul id="checkerWarningsList" class="list-unstyled mb-0"></ul>
+          </div>
+          <div>
+            <h6 class="fw-semibold text-neon mb-2">Security Recommendations</h6>
+            <ul id="checkerRecsList" class="list-unstyled mb-0"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endset %}
+
+{% block content %}{{ checker_body }}{% endblock %}
+{% block public_content %}{{ checker_body }}{% endblock %}

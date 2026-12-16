@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Security Settings{% endblock %}
+{% block page_heading %}Security &amp; Vault Preferences{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sv-card sv-card-glow p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-sliders text-neon me-2"></i>Vault &amp; Generator Settings</h5>
+      <form method="post" action="{{ url_for('dashboard.settings') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="save_settings">
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="autoLockSelect">Auto-Lock Vault Idle Timeout</label>
+          <select class="form-select" id="autoLockSelect" name="auto_lock_minutes">
+            {% for mins in [1, 5, 15, 30, 60] %}
+            <option value="{{ mins }}" {% if settings.auto_lock_minutes == mins %}selected{% endif %}>{{ mins }} minute(s)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="clipClearSelect">Clipboard Auto-Clear Timer</label>
+          <select class="form-select" id="clipClearSelect" name="clipboard_clear_seconds">
+            <option value="10" {% if settings.clipboard_clear_seconds == 10 %}selected{% endif %}>10 seconds</option>
+            <option value="20" {% if settings.clipboard_clear_seconds == 20 %}selected{% endif %}>20 seconds</option>
+            <option value="30" {% if settings.clipboard_clear_seconds == 30 %}selected{% endif %}>30 seconds</option>
+            <option value="60" {% if settings.clipboard_clear_seconds == 60 %}selected{% endif %}>60 seconds</option>
+            <option value="0" {% if settings.clipboard_clear_seconds == 0 %}selected{% endif %}>Disabled</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="defPwLen">Default Generated Password Length (8–64)</label>
+          <input type="number" class="form-control font-mono" id="defPwLen" name="default_password_length" min="8" max="64" value="{{ settings.default_password_length }}">
+        </div>
+
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="defSymbols" name="default_include_symbols" {% if settings.default_include_symbols %}checked{% endif %}>
+          <label class="form-check-label small" for="defSymbols">Include special symbols by default in Password Generator</label>
+        </div>
+
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="showWarnings" name="show_strength_warnings" {% if settings.show_strength_warnings %}checked{% endif %}>
+          <label class="form-check-label small" for="showWarnings">Display weak &amp; reused password warnings on Dashboard</label>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" id="secAlerts" name="security_alerts_enabled" {% if settings.security_alerts_enabled %}checked{% endif %}>
+          <label class="form-check-label small" for="secAlerts">Record detailed security audit logs</label>
+        </div>
+
+        <button type="submit" class="btn btn-neon px-4">Save Security Preferences</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sv-card p-4 mb-4">
+      <h5 class="fw-bold mb-2"><i class="bi bi-download text-cyan me-2"></i>Encrypted Vault Backup</h5>
+      <p class="small text-muted-cyber">
+        Download a JSON backup containing only AES-256-GCM ciphertexts, nonces, and your Argon2id KDF salt. Plaintext passwords are never exported.
+      </p>
+      <a href="{{ url_for('dashboard.export_encrypted_backup') }}" class="btn btn-outline-neon btn-sm w-100">
+        <i class="bi bi-file-earmark-lock me-1"></i> Export Encrypted JSON Backup
+      </a>
+    </div>
+
+    <div class="sv-card p-4">
+      <h5 class="fw-bold mb-2"><i class="bi bi-trash3 text-danger me-2"></i>Audit Log Maintenance</h5>
+      <p class="small text-muted-cyber">
+        Clear historical entries from your `security_logs` table while preserving a single audit entry recording the purge.
+      </p>
+      <form method="post" action="{{ url_for('dashboard.settings') }}"
+        data-confirm="Clear your past security activity logs?"
+        data-confirm-title="Clear Security Logs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="clear_logs">
+        <button type="submit" class="btn btn-outline-danger btn-sm w-100">Clear Security Logs</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

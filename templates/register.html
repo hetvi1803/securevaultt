@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block public_content %}
+<div class="row justify-content-center py-4">
+  <div class="col-lg-6 col-md-8">
+    {% if registration_complete %}
+    <div class="sv-card sv-card-glow p-4 p-md-5 text-center">
+      <div class="sv-kpi-icon mx-auto mb-3"><i class="bi bi-key-fill"></i></div>
+      <h2 class="fw-bold mb-2">Vault Initialized!</h2>
+      <p class="text-muted-cyber mb-4">
+        Save your one-time <strong>Account Recovery Code</strong> below. If you ever forget your login password, this code lets you regain access securely.
+      </p>
+      <div class="sv-cipher-box fs-5 text-neon py-3 mb-3" id="recoveryCodeValue">{{ recovery_code }}</div>
+      <div class="d-flex justify-content-center gap-2 mb-4">
+        <button type="button" id="copyRecoveryCodeBtn" class="btn btn-outline-neon btn-sm">
+          <i class="bi bi-clipboard me-1"></i> Copy Recovery Code
+        </button>
+      </div>
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-neon w-100">
+        Continue to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+    {% else %}
+    <div class="sv-card sv-card-glow p-4 p-md-5">
+      <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" width="44" height="44" alt="SecureVault" class="mb-2">
+        <h2 class="fw-bold mb-1">Create Your SecureVault</h2>
+        <p class="text-muted-cyber small">Protected by Argon2id hashing and AES-256-GCM vault encryption</p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.register') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="regUsername">Username *</label>
+            <input type="text" class="form-control" id="regUsername" name="username" required minlength="3" maxlength="32"
+              value="{{ form_data.username or '' }}" placeholder="cyber_student">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="regFullName">Full Name</label>
+            <input type="text" class="form-control" id="regFullName" name="full_name" maxlength="100"
+              value="{{ form_data.full_name or '' }}" placeholder="Optional">
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label class="form-label small fw-semibold" for="regEmail">Email Address *</label>
+          <input type="email" class="form-control" id="regEmail" name="email" required
+            value="{{ form_data.email or '' }}" placeholder="you@university.edu">
+        </div>
+
+        <div class="mt-3">
+          <label class="form-label small fw-semibold" for="registerPassword">Login Password * (min 8 chars)</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="registerPassword" name="password" required minlength="8" placeholder="Strong account password">
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="registerPassword" aria-label="Toggle password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="sv-strength-bar mt-2"><div id="registerStrengthBar" class="sv-strength-fill"></div></div>
+          <div id="registerStrengthLabel" class="small text-muted-cyber mt-1"></div>
+        </div>
+
+        <div class="mt-3">
+          <label class="form-label small fw-semibold" for="regConfirmPw">Confirm Login Password *</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="regConfirmPw" name="confirm_password" required minlength="8" placeholder="Repeat login password">
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="regConfirmPw" aria-label="Toggle confirm password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-check form-switch mt-4 p-3 rounded border border-secondary border-opacity-25 ps-5">
+          <input class="form-check-input" type="checkbox" id="sameAsLoginCheck" name="same_as_login" checked>
+          <label class="form-check-label small" for="sameAsLoginCheck">
+            <strong>Use same password as Vault Master Key</strong>
+            <span class="d-block text-muted-cyber">Uncheck to set an independent Master Password for two-layer separation.</span>
+          </label>
+        </div>
+
+        <div id="masterPasswordFields" class="mt-3 d-none">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="masterPasswordInput">Vault Master Password * (min 8 chars)</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="masterPasswordInput" name="master_password" minlength="8" placeholder="Derives your AES-256-GCM key">
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="masterPasswordInput">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold" for="confirmMasterPasswordInput">Confirm Vault Master Password *</label>
+            <input type="password" class="form-control" id="confirmMasterPasswordInput" name="confirm_master_password" minlength="8" placeholder="Repeat master password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-neon w-100 mt-4 py-2">
+          <i class="bi bi-shield-plus me-1"></i> Create Encrypted Account
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small text-muted-cyber">
+        Already have an account? <a href="{{ url_for('auth.login') }}" class="text-neon text-decoration-none fw-semibold">Sign in</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

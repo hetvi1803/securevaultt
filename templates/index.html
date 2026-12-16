@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Advanced Password Security Management{% endblock %}
+
+{% block public_content %}
+<section class="sv-hero">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-7">
+      <div class="sv-hero-badge mb-3">
+        <i class="bi bi-shield-check"></i>
+        <span>Argon2id + AES-256-GCM Zero-Plaintext Architecture</span>
+      </div>
+      <h1 class="display-4 fw-bold lh-sm mb-3">
+        Defend Every Credential with <span class="text-neon">Authenticated Cryptography</span>
+      </h1>
+      <p class="lead text-muted-cyber mb-4">
+        SecureVault is a full-stack cybersecurity platform for generating high-entropy secrets, auditing password strength locally, encrypting credentials with AES-256-GCM, and mastering security hygiene.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-neon btn-lg px-4">
+          <i class="bi bi-rocket-takeoff me-2"></i>Launch Your Vault
+        </a>
+        <a href="{{ url_for('security.generator') }}" class="btn btn-outline-neon btn-lg px-4">
+          <i class="bi bi-key me-2"></i>Try Password Generator
+        </a>
+      </div>
+
+      <div class="row g-3 mt-4 pt-2">
+        <div class="col-sm-4">
+          <div class="sv-card p-3">
+            <div class="text-neon fw-bold font-mono">Argon2id</div>
+            <div class="small text-muted-cyber">Memory-hard password hashing &amp; KDF</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="sv-card p-3">
+            <div class="text-cyan fw-bold font-mono">AES-256-GCM</div>
+            <div class="small text-muted-cyber">96-bit unique nonces + AAD integrity</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="sv-card p-3">
+            <div class="text-neon fw-bold font-mono">0 Plaintext</div>
+            <div class="small text-muted-cyber">Master keys never touch disk or DB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="sv-card sv-card-glow p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="small font-mono text-neon"><i class="bi bi-terminal me-1"></i>CRYPTO_PIPELINE.STATUS</span>
+          <span class="badge badge-neon">ACTIVE</span>
+        </div>
+        <div class="sv-cipher-box mb-3">
+          <div><span class="text-muted-cyber">// 1. Master Key Derivation</span></div>
+          <div>key = Argon2id(master_pw, salt_128bit, t=3, m=64MiB)</div>
+          <div class="mt-2"><span class="text-muted-cyber">// 2. Per-Field Authenticated Encryption</span></div>
+          <div>nonce = urandom(96-bit)</div>
+          <div>ct, tag = AES_256_GCM(key, nonce, secret, aad)</div>
+          <div class="mt-2"><span class="text-muted-cyber">// 3. Database Persistence</span></div>
+          <div class="text-neon">INSERT INTO vault_entries (ct, nonce, version)</div>
+        </div>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('security.encryption_tool') }}" class="btn btn-outline-neon btn-sm">
+            <i class="bi bi-cpu me-1"></i> Open Interactive AES-256-GCM Lab
+          </a>
+          <a href="{{ url_for('security.checker') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-activity me-1"></i> Check Password Strength Locally
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">Complete Cybersecurity Suite</h2>
+    <p class="text-muted-cyber">Six integrated defensive modules built on Flask, MySQL, and modern cryptography.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-safe2"></i></div>
+        <h5 class="fw-semibold">Encrypted Password Vault</h5>
+        <p class="text-muted-cyber small mb-0">Store logins, URLs, and notes encrypted per field with unique nonces and user-bound AAD. Search, filter, reveal, and auto-clear clipboard.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-bar-chart-line"></i></div>
+        <h5 class="fw-semibold">Security Health Analytics</h5>
+        <p class="text-muted-cyber small mb-0">Interactive Chart.js dashboard tracks weak, reused, and stale credentials alongside an automated overall security score and audit report.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-key-fill"></i></div>
+        <h5 class="fw-semibold">CSPRNG Generator &amp; Checker</h5>
+        <p class="text-muted-cyber small mb-0">Generate 8–64 character cryptographic passwords and inspect entropy locally without ever transmitting test passwords over the network.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-cpu-fill"></i></div>
+        <h5 class="fw-semibold">AES-256-GCM Crypto Lab</h5>
+        <p class="text-muted-cyber small mb-0">Encrypt and decrypt sample payloads while inspecting Argon2id salts, 96-bit nonces, GCM authentication tags, and tamper rejection.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+        <h5 class="fw-semibold">Awareness &amp; 10-Q Quiz</h5>
+        <p class="text-muted-cyber small mb-0">Learn phishing defense, password entropy, SQLi/XSS protections, and test your readiness with an instant-graded cybersecurity quiz.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sv-card p-4 h-100">
+        <div class="sv-kpi-icon mb-3"><i class="bi bi-shield-shaded"></i></div>
+        <h5 class="fw-semibold">Defense-in-Depth Hardening</h5>
+        <p class="text-muted-cyber small mb-0">Flask-WTF CSRF tokens, parameterized SQL queries, HttpOnly cookies, CSP headers, auth rate limiting, and full security audit logging.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

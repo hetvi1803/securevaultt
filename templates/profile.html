@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}User Profile{% endblock %}
+{% block page_heading %}User Profile &amp; Account Security{% endblock %}
+
+{% block content %}
+{% if new_recovery_code %}
+<div class="alert alert-success border-0 mb-4">
+  <div class="fw-bold mb-1"><i class="bi bi-key-fill me-1"></i> New One-Time Recovery Code Generated</div>
+  <div class="font-mono fs-5 text-neon" id="recoveryCodeValue">{{ new_recovery_code }}</div>
+  <div class="small mt-1">Store this code offline safely. Your previous recovery code is now invalidated.</div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sv-card sv-card-glow p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="sv-kpi-icon" style="width: 56px; height: 56px; font-size: 1.6rem;">
+          <i class="bi bi-person-fill-lock"></i>
+        </div>
+        <div>
+          <h4 class="fw-bold mb-0">{{ profile_user.username }}</h4>
+          <div class="small text-muted-cyber">{{ profile_user.email }}</div>
+        </div>
+      </div>
+      <hr class="border-secondary border-opacity-25">
+      <dl class="row small mb-0">
+        <dt class="col-6 text-muted-cyber">KDF Algorithm</dt>
+        <dd class="col-6 font-mono text-neon">{{ profile_user.kdf_version }}</dd>
+        <dt class="col-6 text-muted-cyber">Vault Entries</dt>
+        <dd class="col-6 font-mono">{{ vault_count }}</dd>
+        <dt class="col-6 text-muted-cyber">Quiz Best Score</dt>
+        <dd class="col-6 font-mono text-cyan">{{ profile_user.quiz_best_score }}%</dd>
+        <dt class="col-6 text-muted-cyber">Last Login</dt>
+        <dd class="col-6">{{ profile_user.last_login_at or 'Current Session' }}</dd>
+        <dt class="col-6 text-muted-cyber">Member Since</dt>
+        <dd class="col-6">{{ profile_user.created_at }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="sv-card p-4 mb-4">
+      <h5 class="fw-semibold mb-3">Edit Profile Details</h5>
+      <form method="post" action="{{ url_for('dashboard.profile') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_profile">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Username</label>
+            <input type="text" class="form-control" name="username" required value="{{ profile_user.username }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" class="form-control" name="email" required value="{{ profile_user.email }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" class="form-control" name="full_name" value="{{ profile_user.full_name or '' }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-neon btn-sm mt-3 px-4">Save Profile</button>
+      </form>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="sv-card p-4 h-100">
+          <h5 class="fw-semibold mb-3">Change Login Password</h5>
+          <form method="post" action="{{ url_for('dashboard.profile') }}" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="change_password">
+            <div class="mb-2">
+              <label class="form-label small">Current Password</label>
+              <input type="password" class="form-control form-control-sm" name="current_password" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">New Password (min 8 chars)</label>
+              <input type="password" class="form-control form-control-sm" name="new_password" required minlength="8">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Confirm New Password</label>
+              <input type="password" class="form-control form-control-sm" name="confirm_password" required minlength="8">
+            </div>
+            <button type="submit" class="btn btn-outline-neon btn-sm w-100">Update Login Password</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="sv-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="fw-semibold mb-2">Rotate Recovery Code</h5>
+            <p class="small text-muted-cyber">
+              Lost your original recovery code? Verify your current login password to generate a fresh one-time code.
+            </p>
+          </div>
+          <form method="post" action="{{ url_for('dashboard.profile') }}" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="regenerate_recovery">
+            <div class="mb-3">
+              <label class="form-label small">Verify Current Login Password</label>
+              <input type="password" class="form-control form-control-sm" name="current_password" required>
+            </div>
+            <button type="submit" class="btn btn-outline-warning btn-sm w-100">Generate New Recovery Code</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

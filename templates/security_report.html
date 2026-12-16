@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Security Health Report{% endblock %}
+{% block page_heading %}Vault Security Health Report{% endblock %}
+
+{% block content %}
+{% if not g.vault_unlocked %}
+<div class="sv-card sv-card-glow p-4 text-center">
+  <h4 class="fw-bold mb-2"><i class="bi bi-lock-fill text-warning me-2"></i>Unlock Vault to Run Security Audit</h4>
+  <p class="text-muted-cyber small mb-4">
+    Evaluating weak, reused, and stale credentials across your <strong>{{ total_saved }}</strong> saved item(s) requires temporarily decrypting them in server memory.
+  </p>
+  <form method="post" action="{{ url_for('vault.unlock') }}" class="d-flex justify-content-center gap-2 mx-auto" style="max-width: 440px;" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('security.security_report') }}">
+    <input type="password" class="form-control" name="master_password" required placeholder="Enter Vault Master Password">
+    <button type="submit" class="btn btn-neon text-nowrap">Unlock &amp; Audit</button>
+  </form>
+</div>
+{% else %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="sv-card sv-card-glow p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="small text-muted-cyber text-uppercase fw-semibold">Overall Security Grade</div>
+        <div class="d-flex align-items-baseline gap-3 my-2">
+          <span class="display-3 fw-bold text-neon font-mono">{{ health.grade }}</span>
+          <span class="h4 text-cyan font-mono">{{ health.overall_score }} / 100</span>
+        </div>
+        <p class="small text-muted-cyber">
+          Audited <strong>{{ health.total_count }}</strong> encrypted credential(s) across length, diversity, uniqueness, freshness (&le;90 days), and HTTPS hygiene.
+        </p>
+      </div>
+      <div class="row g-2 text-center mt-2">
+        <div class="col-4">
+          <div class="p-2 rounded bg-black bg-opacity-25">
+            <div class="fw-bold text-danger font-mono">{{ health.weak_count }}</div>
+            <div class="text-muted-cyber" style="font-size: 0.75rem;">Weak</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-black bg-opacity-25">
+            <div class="fw-bold text-warning font-mono">{{ health.reused_count }}</div>
+            <div class="text-muted-cyber" style="font-size: 0.75rem;">Reused</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded bg-black bg-opacity-25">
+            <div class="fw-bold text-cyan font-mono">{{ health.stale_count }}</div>
+            <div class="text-muted-cyber" style="font-size: 0.75rem;">&gt;90 Days Old</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sv-card p-4 h-100">
+      <h5 class="fw-semibold mb-3"><i class="bi bi-radar text-neon me-2"></i>5-Axis Security Posture</h5>
+      <div style="height: 270px;">
+        <canvas id="healthRadarChart" data-metrics='{{ health.radar_metrics | tojson }}'></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Weak Passwords -->
+  <div class="col-lg-6">
+    <div class="sv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-semibold mb-0"><i class="bi bi-exclamation-octagon text-danger me-2"></i>Weak Passwords ({{ health.weak_entries | length }})</h5>
+        <a href="{{ url_for('vault.index') }}" class="btn btn-sm btn-outline-neon">Fix in Vault</a>
+      </div>
+      {% if health.weak_entries %}
+      <ul class="list-group list-group-flush">
+        {% for item in health.weak_entries %}
+        <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 px-0">
+          <div class="d-flex justify-content-between">
+            <strong>{{ item.title }}</strong>
+            <span class="badge text-bg-danger">{{ item.level }} ({{ item.score }})</span>
+          </div>
+          <div class="small text-muted-cyber">{{ item.reason }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="text-neon small py-3"><i class="bi bi-check-circle-fill me-1"></i> No weak passwords detected!</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Reused Passwords -->
+  <div class="col-lg-6">
+    <div class="sv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-semibold mb-0"><i class="bi bi-files text-warning me-2"></i>Reused Passwords ({{ health.reused_count }})</h5>
+        <a href="{{ url_for('security.generator') }}" class="btn btn-sm btn-outline-secondary">Generate Unique</a>
+      </div>
+      {% if health.reused_groups %}
+      <div class="d-grid gap-2">
+        {% for grp in health.reused_groups %}
+        <div class="p-3 rounded bg-black bg-opacity-25 border border-warning border-opacity-25">
+          <div class="small fw-semibold text-warning mb-1">Shared across {{ grp.count }} accounts:</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for e in grp.entries %}
+            <span class="badge text-bg-dark border border-secondary border-opacity-25">{{ e.title }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-neon small py-3"><i class="bi bi-check-circle-fill me-1"></i> Every credential uses a unique password!</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

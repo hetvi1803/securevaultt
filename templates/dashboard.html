@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Security Dashboard{% endblock %}
+{% block page_heading %}Security Command Dashboard{% endblock %}
+
+{% block content %}
+{% if not g.vault_unlocked %}
+<div class="sv-card sv-card-glow p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7">
+      <h4 class="fw-bold mb-1"><i class="bi bi-lock-fill text-warning me-2"></i>Vault is Currently Locked</h4>
+      <p class="text-muted-cyber small mb-0">
+        Your <strong>{{ total_saved }}</strong> saved credential(s) are encrypted with AES-256-GCM. Enter your Master Password to derive your session key and compute live strength, reuse, and security score analytics.
+      </p>
+    </div>
+    <div class="col-lg-5">
+      <form method="post" action="{{ url_for('vault.unlock') }}" class="d-flex gap-2" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('dashboard.index') }}">
+        <input type="password" class="form-control" name="master_password" required placeholder="Enter Master Password">
+        <button type="submit" class="btn btn-neon text-nowrap">
+          <i class="bi bi-unlock me-1"></i> Unlock
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">
+    <div class="sv-card sv-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted-cyber small">Total Saved</span>
+        <span class="sv-kpi-icon"><i class="bi bi-safe2"></i></span>
+      </div>
+      <div class="h2 fw-bold font-mono mb-0">{{ total_saved }}</div>
+      <div class="small text-muted-cyber">AES-256-GCM</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="sv-card sv-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted-cyber small">Strong</span>
+        <span class="sv-kpi-icon"><i class="bi bi-shield-fill-check"></i></span>
+      </div>
+      <div class="h2 fw-bold font-mono text-neon mb-0">{{ health.strong_count if health else '--' }}</div>
+      <div class="small text-muted-cyber">Score &ge; 75</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="sv-card sv-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted-cyber small">Weak</span>
+        <span class="sv-kpi-icon text-danger" style="background: rgba(255,77,109,0.14);"><i class="bi bi-exclamation-triangle"></i></span>
+      </div>
+      <div class="h2 fw-bold font-mono text-danger mb-0">{{ health.weak_count if health else '--' }}</div>
+      <div class="small text-muted-cyber">Score &lt; 50</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="sv-card sv-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted-cyber small">Reused</span>
+        <span class="sv-kpi-icon text-warning" style="background: rgba(251,191,36,0.14);"><i class="bi bi-files"></i></span>
+      </div>
+      <div class="h2 fw-bold font-mono text-warning mb-0">{{ health.reused_count if health else '--' }}</div>
+      <div class="small text-muted-cyber">Duplicates</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="sv-card sv-card-glow sv-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <span class="text-muted-cyber small">Overall Security Score</span>
+          <div class="h2 fw-bold font-mono text-neon mb-0">
+            {% if health %}{{ health.overall_score }}% <span class="fs-6 text-cyan">({{ health.grade }})</span>{% else %}Locked{% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('security.security_report') }}" class="btn btn-sm btn-outline-neon">Full Report</a>
+      </div>
+      <div class="sv-strength-bar mt-2">
+        <div class="sv-strength-fill" style="width: {{ health.overall_score if health else 0 }}%; background: #00ff88;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{{ url_for('vault.index') }}" class="btn btn-neon btn-sm px-3"><i class="bi bi-plus-circle me-1"></i> Manage Vault</a>
+  <a href="{{ url_for('security.generator') }}" class="btn btn-outline-neon btn-sm px-3"><i class="bi bi-key me-1"></i> Generate Password</a>
+  <a href="{{ url_for('security.checker') }}" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-activity me-1"></i> Check Password Strength</a>
+  <a href="{{ url_for('security.encryption_tool') }}" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-cpu me-1"></i> AES-256-GCM Lab</a>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="sv-card p-4 h-100">
+      <h5 class="fw-semibold mb-3"><i class="bi bi-pie-chart text-neon me-2"></i>Password Strength Distribution</h5>
+      {% if health and health.total_count > 0 %}
+      <div style="height: 260px;">
+        <canvas id="strengthDistChart"
+          data-strong="{{ health.strong_count }}"
+          data-moderate="{{ health.moderate_count }}"
+          data-weak="{{ health.weak_count }}"></canvas>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted-cyber small">
+        {% if g.vault_unlocked %}Add credentials to your vault to visualize password strength distribution.{% else %}Unlock your vault to render live strength analytics.{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sv-card p-4 h-100">
+      <h5 class="fw-semibold mb-3"><i class="bi bi-bar-chart text-cyan me-2"></i>Credentials by Category</h5>
+      {% if health and health.total_count > 0 %}
+      <div style="height: 260px;">
+        <canvas id="categoryChart" data-categories='{{ health.category_counts | tojson }}'></canvas>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted-cyber small">
+        {% if g.vault_unlocked %}No vault entries stored yet.{% else %}Unlock your vault to inspect category distribution.{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Security Activities -->
+<div class="sv-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-semibold mb-0"><i class="bi bi-journal-text text-neon me-2"></i>Recent Account Activities</h5>
+    <span class="small text-muted-cyber">Latest 10 audit events</span>
+  </div>
+  {% if recent_logs %}
+  <div class="table-responsive">
+    <table class="table table-cyber align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Severity</th>
+          <th>Description</th>
+          <th>IP Address</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td class="font-mono small text-cyan">{{ log.event_type }}</td>
+          <td>
+            <span class="badge {% if log.severity == 'CRITICAL' %}text-bg-danger{% elif log.severity == 'WARNING' %}text-bg-warning{% else %}badge-neon{% endif %}">
+              {{ log.severity }}
+            </span>
+          </td>
+          <td class="small">{{ log.description }}</td>
+          <td class="font-mono small text-muted-cyber">{{ log.ip_address or '—' }}</td>
+          <td class="small text-muted-cyber">{{ log.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-muted-cyber small">No security activity recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

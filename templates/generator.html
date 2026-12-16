@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Password Generator{% endblock %}
+{% block page_heading %}Cryptographic Password Generator{% endblock %}
+
+{% set generator_body %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sv-card sv-card-glow p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="fw-bold mb-1"><i class="bi bi-key-fill text-neon me-2"></i>Password Generator</h3>
+          <p class="text-muted-cyber small mb-0">Uses CSPRNG (`crypto.getRandomValues` locally or Python `secrets` via API).</p>
+        </div>
+        <span class="badge badge-neon">CSPRNG</span>
+      </div>
+
+      <div class="input-group input-group-lg mb-3">
+        <input type="text" id="generatedPasswordOutput" class="form-control font-mono text-neon fw-semibold" readonly aria-label="Generated password">
+        <button type="button" id="copyGeneratedBtn" class="btn btn-outline-neon" title="Copy Password">
+          <i class="bi bi-clipboard me-1"></i> Copy
+        </button>
+        <button type="button" id="generatePasswordBtn" class="btn btn-neon" title="Regenerate">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+
+      <div class="sv-strength-bar mb-2"><div id="genStrengthBar" class="sv-strength-fill"></div></div>
+      <div class="d-flex flex-wrap justify-content-between small mb-4">
+        <span>Strength: <strong id="genStrengthBadge">--</strong></span>
+        <span class="text-muted-cyber">Entropy: <strong id="genEntropyText" class="text-light">--</strong></span>
+        <span class="text-muted-cyber">Crack Time: <strong id="genCrackTimeText" class="text-cyan">--</strong></span>
+      </div>
+
+      <div class="row g-3 align-items-center mb-4">
+        <div class="col-sm-8">
+          <label class="form-label small fw-semibold" for="genLengthSlider">Password Length</label>
+          <input type="range" class="form-range" id="genLengthSlider" min="8" max="64" value="{{ default_length }}">
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label small fw-semibold" for="genLengthInput">Characters (8–64)</label>
+          <input type="number" class="form-control font-mono" id="genLengthInput" min="8" max="64" value="{{ default_length }}">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="genUpper" checked>
+            <label class="form-check-label" for="genUpper">Uppercase Letters (A-Z)</label>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="genLower" checked>
+            <label class="form-check-label" for="genLower">Lowercase Letters (a-z)</label>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="genDigits" checked>
+            <label class="form-check-label" for="genDigits">Numbers (0-9)</label>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="genSymbols" {% if default_symbols %}checked{% endif %}>
+            <label class="form-check-label" for="genSymbols">Special Characters (!@#$...)</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="genAmbiguous">
+            <label class="form-check-label text-muted-cyber" for="genAmbiguous">Exclude Ambiguous Characters (0, O, 1, l, I)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="generateServerBtn" class="btn btn-outline-neon btn-sm">
+          <i class="bi bi-server me-1"></i> Generate via Python `secrets` API
+        </button>
+        {% if g.user %}
+        <a href="{{ url_for('vault.index') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-safe2 me-1"></i> Open Vault to Save
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endset %}
+
+{% block content %}{{ generator_body }}{% endblock %}
+{% block public_content %}{{ generator_body }}{% endblock %}

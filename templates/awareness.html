@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Cybersecurity Awareness &amp; Quiz{% endblock %}
+{% block page_heading %}Cybersecurity Awareness &amp; Interactive Quiz{% endblock %}
+
+{% set awareness_body %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="sv-card p-4 h-100">
+      <div class="sv-kpi-icon mb-3"><i class="bi bi-key"></i></div>
+      <h5 class="fw-bold">Password Hygiene &amp; Entropy</h5>
+      <p class="small text-muted-cyber">
+        Length beats clever substitutions. A 16-character random password from a 94-character alphabet carries ~105 bits of entropy, resisting offline GPU cracking for millennia. Always use unique passwords per site to defeat credential stuffing.
+      </p>
+      <ul class="small text-muted-cyber mb-0 ps-3">
+        <li>Never reuse passwords across email, banking, and forums.</li>
+        <li>Enable hardware or authenticator-app MFA wherever supported.</li>
+        <li>Prefer password managers over browser-stored plaintext sync.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sv-card p-4 h-100">
+      <div class="sv-kpi-icon mb-3 text-warning" style="background: rgba(251,191,36,0.14);"><i class="bi bi-envelope-exclamation"></i></div>
+      <h5 class="fw-bold">Phishing &amp; Social Engineering</h5>
+      <p class="small text-muted-cyber">
+        Attackers create urgency ("Your account will be suspended in 2 hours") and lookalike domains like <code class="text-warning">secure-paypal-login.example.net</code> to harvest credentials.
+      </p>
+      <ul class="small text-muted-cyber mb-0 ps-3">
+        <li>Verify the registrable domain right before the first single <code>/</code>.</li>
+        <li>Never enter your Vault Master Password after clicking an email link.</li>
+        <li>Inspect sender headers and unexpected MFA push prompts.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sv-card p-4 h-100">
+      <div class="sv-kpi-icon mb-3 text-cyan" style="background: rgba(0,212,255,0.14);"><i class="bi bi-shield-shaded"></i></div>
+      <h5 class="fw-bold">Web &amp; Crypto Defenses</h5>
+      <p class="small text-muted-cyber">
+        Secure applications layer defenses: Argon2id memory-hard hashing prevents offline hash cracking, AES-256-GCM detects tampering, parameterized SQL blocks SQLi, and HttpOnly cookies + CSRF tokens defend sessions.
+      </p>
+      <ul class="small text-muted-cyber mb-0 ps-3">
+        <li>Never reuse nonces/IVs in AES-GCM.</li>
+        <li>Escape output and enforce CSP to mitigate XSS.</li>
+        <li>Apply rate limiting to block brute-force credential guessing.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Quiz -->
+<div class="sv-card sv-card-glow p-4 p-md-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="bi bi-mortarboard-fill text-neon me-2"></i>10-Question Cybersecurity Quiz</h3>
+      <p class="text-muted-cyber small mb-0">Test your knowledge of cryptography, phishing detection, and secure web engineering.</p>
+    </div>
+    {% if g.user %}
+    <span class="badge badge-neon px-3 py-2">Your Best Score: {{ best_score }}%</span>
+    {% endif %}
+  </div>
+
+  <div id="quizResultCard" class="alert alert-dark border border-success border-opacity-50 mb-4 d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <div class="small text-muted-cyber">Quiz Result</div>
+        <h4 id="quizScoreHeading" class="fw-bold text-neon font-mono mb-1"></h4>
+        <div id="quizScoreSub" class="small"></div>
+      </div>
+      <button type="button" id="quizResetBtn" class="btn btn-sm btn-outline-neon">Retake Quiz</button>
+    </div>
+  </div>
+
+  <form id="cyberQuizForm">
+    <div class="d-grid gap-4">
+      {% for q in questions %}
+      <div class="p-3 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25" data-question-id="{{ q.id }}">
+        <div class="fw-semibold mb-2">{{ loop.index }}. {{ q.question }}</div>
+        <div class="d-grid gap-2">
+          {% for opt in q.options %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+            <label class="form-check-label small" for="q_{{ q.id }}_{{ loop.index0 }}">{{ opt }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        <div id="quizFeedback-{{ q.id }}" class="small mt-2 fw-semibold d-none"></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-neon px-4 py-2">
+        <i class="bi bi-check2-all me-1"></i> Submit Quiz &amp; View Explanations
+      </button>
+    </div>
+  </form>
+</div>
+{% endset %}
+
+{% block content %}{{ awareness_body }}{% endblock %}
+{% block public_content %}{{ awareness_body }}{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/awareness.js') }}"></script>
+{% endblock %}
