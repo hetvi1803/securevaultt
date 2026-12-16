@@ -31,8 +31,8 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
 
-    # Database (MySQL by default)
-    DB_ENGINE = os.environ.get("DB_ENGINE", "mysql").strip().lower()
+    # SQLite keeps local development self-contained; set DB_ENGINE=mysql to use MySQL.
+    DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").strip().lower()
     MYSQL_HOST = os.environ.get("MYSQL_HOST", "127.0.0.1")
     MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "3306"))
     MYSQL_USER = os.environ.get("MYSQL_USER", "root")
@@ -68,6 +68,7 @@ class ProductionConfig(Config):
     """Production configuration for cloud deployment (Render/Railway/Gunicorn)."""
 
     DEBUG = False
+    DB_ENGINE = os.environ.get("DB_ENGINE", "mysql").strip().lower()
     SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", True)
 
 

@@ -86,8 +86,8 @@ securevaultt/
 ## Installation & Setup
 
 ### 1. Prerequisites
-- Python 3.10+
-- MySQL Server 8.0+ (or MariaDB via XAMPP / MySQL Workbench)
+- Python 3.10+ (SQLite is included with Python)
+- MySQL Server 8.0+ is optional; the local demo uses SQLite
 
 ### 2. Install Dependencies
 ```bash
@@ -98,18 +98,21 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### 3. Initialize MySQL Database (`securevault_db`)
-Run the schema script in MySQL:
+### 3. Run Locally
+The default development configuration uses SQLite and creates `instance/securevault_dev.db` automatically. No `.env` file or MySQL setup is required:
+```bash
+python app.py
+```
+
+Open `http://127.0.0.1:5000/` in your browser. The development server binds to loopback and is not publicly accessible.
+
+### 4. Optional: Use MySQL
+To use MySQL instead of the local SQLite database, initialize `securevault_db`:
 ```bash
 mysql -u root -p < database/schema.sql
 ```
-Or copy/execute the contents of `database/schema.sql` in **MySQL Workbench** / **phpMyAdmin**.
-
-### 4. Configure Environment Variables
-Copy `.env.example` to `.env` and update your MySQL credentials and `SECRET_KEY`:
+Or execute `database/schema.sql` in **MySQL Workbench** / **phpMyAdmin**. Copy `.env.example` to `.env`, set `DB_ENGINE=mysql`, and enter your MySQL credentials:
 ```env
-FLASK_ENV=development
-SECRET_KEY=replace-with-a-64-char-random-hex-string
 DB_ENGINE=mysql
 MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
@@ -117,14 +120,6 @@ MYSQL_USER=root
 MYSQL_PASSWORD=your_mysql_password
 MYSQL_DB=securevault_db
 ```
-
-> **Quick Demo Without MySQL Running:** If you want to test the UI before installing MySQL locally, set `DB_ENGINE=sqlite` in `.env` and the app will automatically initialize `instance/securevault_dev.db`. Switch back to `DB_ENGINE=mysql` for MySQL grading/deployment.
-
-### 5. Run the Application Locally
-```bash
-python app.py
-```
-Open your browser at `http://127.0.0.1:5000`.
 
 ---
 

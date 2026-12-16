@@ -50,6 +50,17 @@ def client(app):
     return app.test_client()
 
 
+def test_development_defaults_to_initialized_sqlite(tmp_path):
+    application = create_app("development")
+    database_path = tmp_path / "securevault.db"
+    application.config["SQLITE_PATH"] = str(database_path)
+
+    assert application.config["DB_ENGINE"] == "sqlite"
+    with application.app_context():
+        assert query_one("SELECT COUNT(*) AS count FROM users")["count"] == 0
+    assert database_path.exists()
+
+
 # ---------------------------------------------------------------------------
 # 1. Cryptography & Password Service Unit Tests
 # ---------------------------------------------------------------------------
